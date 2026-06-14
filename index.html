@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard BI - Analisis Putus Sekolah & Partisipasi Pendidikan Indonesia</title>
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Core Custom Style Sheets -->
+  <link rel="stylesheet" href="/src/css/style.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">BI</div>
+        <div class="sidebar-brand-text">Analisis<br><span style="color:#60a5fa; font-size:0.85em;">Pendidikan ID</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle-btn" aria-label="Toggle Navigation">
+          <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-menu-item" data-tab="tab-overview">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Overview</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item" data-tab="tab-putus">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Putus Sekolah</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item" data-tab="tab-partisipasi">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+              <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+            </svg>
+            <span>Partisipasi</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item" data-tab="tab-persebaran">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+              <line x1="9" y1="3" x2="9" y2="18"></line>
+              <line x1="15" y1="6" x2="15" y2="21"></line>
+            </svg>
+            <span>Persebaran Sekolah</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item" data-tab="tab-sosial">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Sosial Ekonomi</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item" data-tab="tab-about">
+          <a class="sidebar-menu-link">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>About Profil</span>
+          </a>
+        </li>
+      </ul>
+
+      <footer class="sidebar-footer">
+        <p>Dashboard BI v1.0.0</p>
+        <p>Sumber Data: Dataset df_clean</p>
+      </footer>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Sticky Top Header -->
+      <header class="top-header">
+        <div class="top-header-title">
+          <h1 id="header-title-text">Dashboard BI</h1>
+          <p id="header-subtitle-text">Analisis Pendidikan Indonesia</p>
+        </div>
+        <div class="header-actions">
+          <div class="date-badge" id="current-date">Rabu, 10 Juni 2026</div>
+        </div>
+      </header>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: OVERVIEW -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-overview">
+        <!-- KPI Cards Grid -->
+        <div class="grid-cols-4">
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-label">Total Sekolah</span>
+              <span class="kpi-value" id="ov-kpi-sekolah">-</span>
+              <span class="kpi-subtext">Negeri & Swasta Terintegrasi</span>
+            </div>
+            <div class="kpi-icon-container success">
+              <svg viewBox="0 0 24 24">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-label">Total Siswa</span>
+              <span class="kpi-value" id="ov-kpi-siswa">-</span>
+              <span class="kpi-subtext">Aktif Terdaftar Dapodik</span>
+            </div>
+            <div class="kpi-icon-container primary">
+              <svg viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-label">Putus Sekolah</span>
+              <span class="kpi-value" id="ov-kpi-putus">-</span>
+              <span class="kpi-subtext" id="ov-dorate">Rasio: -</span>
+            </div>
+            <div class="kpi-icon-container danger">
+              <svg viewBox="0 0 24 24">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="18" y1="8" x2="22" y2="12"></line>
+                <line x1="22" y1="8" x2="18" y2="12"></line>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <span class="kpi-label">Total Provinsi</span>
+              <span class="kpi-value" id="ov-kpi-provinsi">-</span>
+              <span class="kpi-subtext">Cakupan Wilayah Nasional</span>
+            </div>
+            <div class="kpi-icon-container warning">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                </path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- National Summary Insight Box -->
+        <div class="insight-box">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Ringkasan Insight Nasional</h4>
+            <div id="overview-insights">Memuat data insight...</div>
+          </div>
+        </div>
+
+        <!-- Overview Visualisations Grid -->
+        <div class="grid-cols-3">
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Proporsi Jenjang Sekolah</span>
+                <p class="card-subtitle">Perbandingan SD, SMP, dan SMA secara Nasional</p>
+              </div>
+            </div>
+            <div id="overview-stage-chart"></div>
+          </div>
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Proporsi Status Sekolah</span>
+                <p class="card-subtitle">Dominasi Sekolah Negeri vs Swasta di Indonesia</p>
+              </div>
+            </div>
+            <div id="overview-status-chart"></div>
+          </div>
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Kondisi Prasarana Belajar</span>
+                <p class="card-subtitle">Persentase Kualitas Kerusakan Ruang Kelas</p>
+              </div>
+            </div>
+            <div id="overview-ruang-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: PUTUS SEKOLAH -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-putus">
+        <!-- Insights Box -->
+        <div class="insight-box">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Analisis Angka Putus Sekolah Nasional</h4>
+            <div id="putus-insights">Menganalisis statistik provinsi...</div>
+          </div>
+        </div>
+
+        <!-- Top & Bottom charts grid -->
+        <div class="grid-cols-2">
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Top 10 Provinsi Putus Sekolah Tertinggi</span>
+                <p class="card-subtitle">Provinsi dengan jumlah angka putus sekolah terbanyak (Siswa)</p>
+              </div>
+            </div>
+            <div id="putus-top-chart"></div>
+          </div>
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Top 10 Provinsi Putus Sekolah Terendah</span>
+                <p class="card-subtitle">Provinsi dengan jumlah angka putus sekolah paling sedikit (Siswa)</p>
+              </div>
+            </div>
+            <div id="putus-bottom-chart"></div>
+          </div>
+        </div>
+
+        <!-- Table Filters Panel -->
+        <div class="grid-main-sub">
+
+          <!-- Large Data Table -->
+          <div class="dashboard-card">
+            <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
+              <div>
+                <span class="card-title">Statistik Putus Sekolah per Provinsi</span>
+                <p class="card-subtitle">Klik judul tabel untuk mengurutkan data secara dinamis</p>
+              </div>
+              <div class="card-actions">
+                <input type="text" class="search-input" id="table-search" placeholder="Cari nama provinsi...">
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table" id="putus-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th class="sortable" data-column="provinsi">Provinsi</th>
+                    <th class="sortable" data-column="sekolah">Jumlah Sekolah</th>
+                    <th class="sortable" data-column="siswa">Jumlah Siswa</th>
+                    <th class="sortable sort-desc" data-column="putus_sekolah">Putus Sekolah</th>
+                    <th class="sortable" data-column="dropout_rate">Rasio Putus Sekolah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Rows populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table pagination -->
+            <div class="table-footer">
+              <span class="table-info-text" id="table-info">Menampilkan - provinsi</span>
+              <div class="pagination-buttons">
+                <button class="pagination-btn" id="btn-prev" disabled>Kembali</button>
+                <button class="pagination-btn" id="btn-next">Lanjut</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side detailed profile card -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Filter Profil Wilayah</span>
+                <p class="card-subtitle">Pilih provinsi untuk melihat detail guru & prasarana</p>
+              </div>
+            </div>
+            <div class="stat-bar-container" style="margin-bottom: 20px;">
+              <select class="filter-select" id="province-filter" style="width: 100%;">
+                <option value="SEMUA PROVINSI">Semua Provinsi (Nasional)</option>
+              </select>
+            </div>
+            <div id="province-detail-panel">
+              <!-- Profil data populated dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: PARTISIPASI -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-partisipasi">
+        <!-- Insights Box -->
+        <div class="insight-box">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Analisis Partisipasi & Ekonomi Kuintil</h4>
+            <div id="partisipasi-insights">Mengekstrak data kuintil pendapatan...</div>
+          </div>
+        </div>
+
+        <div class="grid-cols-2">
+          <!-- Quintile Bar chart -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Persentase Anak Tidak Sekolah (ATS) per Kuintil</span>
+                <p class="card-subtitle">Kuintil 1 (Pendapatan Terendah) s/d Kuintil 5 (Pendapatan Tertinggi)</p>
+              </div>
+            </div>
+            <div id="partisipasi-bar-chart"></div>
+          </div>
+
+          <!-- Trajectory Chart -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Trayektori ATS berdasarkan Jenjang & Kuintil</span>
+                <p class="card-subtitle">Membandingkan lompatan ATS dari SD, SMP, hingga SMA</p>
+              </div>
+            </div>
+            <div id="partisipasi-line-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: PERSEBARAN SEKOLAH -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-persebaran">
+        <!-- Insights Box -->
+        <div class="insight-box">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Analisis Kepadatan Spasial Pendidikan</h4>
+            <div id="persebaran-insights">Memetakan 214 ribu koordinat sekolah...</div>
+          </div>
+        </div>
+
+        <!-- Interactive Map Layout -->
+        <div class="grid-main-sub">
+
+          <!-- Leaflet Map Container -->
+          <div class="map-wrapper">
+            <div id="leaflet-map"></div>
+          </div>
+
+          <!-- Side Statistics Card -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Kapasitas Wilayah</span>
+                <p class="card-subtitle">Filter kapasitas sebaran sekolah per provinsi</p>
+              </div>
+            </div>
+            <div class="stat-bar-container" style="margin-bottom: 20px;">
+              <select class="filter-select" id="map-province-filter" style="width: 100%;">
+                <option value="NASIONAL">Seluruh Indonesia (Nasional)</option>
+              </select>
+            </div>
+
+            <div class="info-row"><span class="info-label">Total Sekolah</span><span class="info-value"
+                id="map-stat-total">-</span></div>
+            <div class="info-row"><span class="info-label">Jenjang SD</span><span class="info-value"
+                id="map-stat-sd">-</span></div>
+            <div class="info-row"><span class="info-label">Jenjang SMP</span><span class="info-value"
+                id="map-stat-smp">-</span></div>
+            <div class="info-row"><span class="info-label">Jenjang SMA/SMK</span><span class="info-value"
+                id="map-stat-sma">-</span></div>
+            <div class="info-row"><span class="info-label">Sekolah Negeri</span><span class="info-value"
+                id="map-stat-negeri">-</span></div>
+            <div class="info-row"><span class="info-label">Sekolah Swasta</span><span class="info-value"
+                id="map-stat-swasta">-</span></div>
+
+            <div style="margin-top: 24px;">
+              <div id="persebaran-status-chart"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 5: SOSIAL EKONOMI -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-sosial">
+        <!-- Insights Box -->
+        <div class="insight-box">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Analisis Sosio-Ekonomi & Korelasi</h4>
+            <div id="se-insights">Mengukur dampak sosial ekonomi terhadap pendidikan...</div>
+          </div>
+        </div>
+
+        <div class="grid-main-sub">
+
+          <!-- Line chart: Temporal trend of SE variables -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Tren Historis Indikator Sosial Ekonomi</span>
+                <p class="card-subtitle">Perkembangan tahun 2015 s/d 2022/2023</p>
+              </div>
+              <div class="card-actions">
+                <select class="filter-select" id="se-province-filter">
+                  <option value="ACEH">ACEH</option>
+                </select>
+              </div>
+            </div>
+            <div id="se-trend-chart"></div>
+          </div>
+
+          <!-- Side KPI panel and Correlation coefficient card -->
+          <div style="display:flex; flex-direction:column; gap:24px;">
+
+            <!-- Statistics values for selected province -->
+            <div class="dashboard-card" style="margin-bottom:0; flex: 1;">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Metrik Terbaru (Tahun 2022)</span>
+                  <p class="card-subtitle">Data tingkat kemiskinan dan ketenagakerjaan</p>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">Kemiskinan Penduduk (P0)</span>
+                <span class="info-value badge badge-danger" id="se-val-poverty">-</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Pengangguran Terbuka (TPT)</span>
+                <span class="info-value badge badge-warning" id="se-val-unemployment">-</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Penyelesaian SMA / Sederajat</span>
+                <span class="info-value badge badge-primary" id="se-val-completion">-</span>
+              </div>
+            </div>
+
+            <!-- Mathematical Correlation coefficient card -->
+            <div class="dashboard-card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <span class="card-title">Rasio Korelasi Nasional</span>
+                  <p class="card-subtitle">Pengaruh Kemiskinan terhadap Penyelesaian SMA</p>
+                </div>
+              </div>
+              <div class="correlation-container">
+                <div class="corr-card">
+                  <div class="corr-val" id="se-correlation-coeff">-</div>
+                  <div class="corr-lbl">Koefisien Pearson (R)</div>
+                </div>
+                <div>
+                  <div style="font-size:0.8rem; font-weight:500; color:var(--text-muted); margin-bottom:4px;">Kekuatan
+                    Korelasi:</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:var(--text-main);" id="se-correlation-strength">
+                    Menghitung...</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 6: ABOUT PROFIL -->
+      <!-- ===================================================================== -->
+      <section class="dashboard-view" id="tab-about">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <span class="card-title">Profil Pengembang</span>
+              <p class="card-subtitle">Tim Analisis Business Intelligence Pendidikan Indonesia</p>
+            </div>
+          </div>
+
+          <div class="grid-cols-2" style="margin-top: 24px;">
+            <!-- Profile Card 1 -->
+            <div class="profile-card-custom"
+              style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px; border-radius:12px; border:1px solid var(--border); background-color:#ffffff; box-shadow:var(--shadow-sm); transition:var(--transition);">
+              <div class="profile-img-wrapper"
+                style="width:180px; height:240px; border-radius:12px; overflow:hidden; margin-bottom:20px; border:4px solid var(--primary-light); box-shadow:var(--shadow-md);">
+                <img src="/src/assets/profile1.jpg" alt="Foto Profil 1"
+                  style="width:100%; height:100%; object-fit:cover;">
+              </div>
+              <h3
+                style="font-family:var(--font-title); font-weight:700; color:var(--text-main); font-size:1.3rem; margin-bottom:4px;">
+                Anggun Weldiana Putri</h3>
+              <p
+                style="color:var(--primary); font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">
+                NIM : 2311523040 </p>
+              <p
+                style="color:var(--text-muted); font-size:0.85rem; line-height:1.6; max-width:320px; margin-bottom:20px;">
+                Mahasiswa Program Studi Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas</p>
+              <div style="display:flex; gap:12px;">
+                <span class="badge badge-primary">Business Intelligence</span>
+              </div>
+            </div>
+
+            <!-- Profile Card 2 -->
+            <div class="profile-card-custom"
+              style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px; border-radius:12px; border:1px solid var(--border); background-color:#ffffff; box-shadow:var(--shadow-sm); transition:var(--transition);">
+              <div class="profile-img-wrapper"
+                style="width:180px; height:240px; border-radius:12px; overflow:hidden; margin-bottom:20px; border:4px solid var(--primary-light); box-shadow:var(--shadow-md);">
+                <img src="/src/assets/profile2.jpg" alt="Foto Profil 2"
+                  style="width:100%; height:100%; object-fit:cover;">
+              </div>
+              <h3
+                style="font-family:var(--font-title); font-weight:700; color:var(--text-main); font-size:1.3rem; margin-bottom:4px;">
+                Alya Zulhanifa</h3>
+              <p
+                style="color:var(--primary); font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">
+                NIM : 2311523028 </p>
+              <p
+                style="color:var(--text-muted); font-size:0.85rem; line-height:1.6; max-width:320px; margin-bottom:20px;">
+                Mahasiswa Program Studi Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas</p>
+              <div style="display:flex; gap:12px;">
+                <span class="badge badge-primary">Business Intelligence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Leaflet Javascript (Maps) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- ApexCharts Javascript (Data Visualization) -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <!-- Fetching Datasets from PostgreSQL via Flask API -->
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Create a premium loading screen overlay
+      const loadingOverlay = document.createElement('div');
+      loadingOverlay.id = 'loading-overlay';
+      loadingOverlay.style = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:system-ui, -apple-system, sans-serif; transition: opacity 0.5s ease;';
+      loadingOverlay.innerHTML = `
+        <div style="width: 50px; height: 50px; border: 5px solid #60a5fa; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;"></div>
+        <div style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; letter-spacing: 0.025em;">Menghubungkan ke PostgreSQL...</div>
+        <div style="font-size: 0.9rem; color: #94a3b8;" id="loading-status">Menghubungi Flask API backend...</div>
+        <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+      `;
+      document.body.appendChild(loadingOverlay);
+
+      const statusEl = document.getElementById('loading-status');
+
+      function normalizeProvince(name) {
+        if (!name || typeof name !== 'string') return 'UNKNOWN';
+        name = name.trim().toUpperCase();
+        const mapping = {
+          'DKI JAKARTA': 'D.K.I. JAKARTA',
+          'DKI': 'D.K.I. JAKARTA',
+          'D.K.I JAKARTA': 'D.K.I. JAKARTA',
+          'DI YOGYAKARTA': 'D.I. YOGYAKARTA',
+          'DIY': 'D.I. YOGYAKARTA',
+          'D.I YOGYAKARTA': 'D.I. YOGYAKARTA',
+          'YOGYAKARTA': 'D.I. YOGYAKARTA',
+          'KEP. BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
+          'KEP. RIAU': 'KEPULAUAN RIAU',
+          'BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
+          'RIAU KEPULAUAN': 'KEPULAUAN RIAU',
+          'KEPULAUAN BANGKA BELITUNG': 'KEPULAUAN BANGKA BELITUNG',
+          'KEPULAUAN RIAU': 'KEPULAUAN RIAU'
+        };
+        return mapping[name] || name;
+      }
+
+      try {
+        statusEl.innerText = "Mengambil data putus_sekolah_kuntil...";
+        const res1 = await fetch("http://localhost:5000/api/putus_sekolah_kuntil");
+        if (!res1.ok) throw new Error("Gagal memuat kuintil putus sekolah");
+        const putus_sekolah_kuntil = await res1.json();
+
+        statusEl.innerText = "Mengambil data statistik_pendidikan...";
+        const res2 = await fetch("http://localhost:5000/api/statistik_pendidikan");
+        if (!res2.ok) throw new Error("Gagal memuat statistik pendidikan");
+        const statistik_pendidikan = await res2.json();
+
+        statusEl.innerText = "Mengambil data lokasi_sekolah...";
+        const res3 = await fetch("http://localhost:5000/api/lokasi_sekolah");
+        if (!res3.ok) throw new Error("Gagal memuat lokasi sekolah");
+        const lokasi_sekolah = await res3.json();
+
+        statusEl.innerText = "Mengambil data indikator_sosial...";
+        const res4 = await fetch("http://localhost:5000/api/indikator_sosial");
+        if (!res4.ok) throw new Error("Gagal memuat indikator sosial");
+        const indikator_sosial = await res4.json();
+
+        statusEl.innerText = "Memproses & mengagregasi data...";
+
+        // 1. Process Kuintil (df1)
+        const ats_quintiles = putus_sekolah_kuntil.map(row => ({
+          kuintil: String(row.kuintil || row.Kuintil || ''),
+          sd: parseFloat(row.sd_sederajat || row.SD_Sederajat || row.sd || 0),
+          smp: parseFloat(row.smp_sederajat || row.SMP_Sederajat || row.smp || 0),
+          sma: parseFloat(row.sma_sederajat || row.SMA_Sederajat || row.sma || 0)
+        }));
+
+        // 2. Process Statistik Pendidikan (df2)
+        const provinces_list = statistik_pendidikan.map(row => {
+          const siswa = parseInt(row.siswa || 0);
+          const putus_sekolah = parseInt(row.putus_sekolah || 0);
+          const std_rate = siswa > 0 ? parseFloat(((putus_sekolah / siswa) * 100).toFixed(4)) : 0;
+          return {
+            provinsi_raw: String(row.provinsi || row.Provinsi || ''),
+            provinsi: normalizeProvince(row.provinsi || row.Provinsi),
+            sekolah: parseInt(row.sekolah || 0),
+            siswa: siswa,
+            mengulang: parseInt(row.mengulang || 0),
+            putus_sekolah: putus_sekolah,
+            dropout_rate: std_rate,
+            guru_lt_s1: parseInt(row.guru_lt_s1 || 0),
+            guru_ge_s1: parseInt(row.guru_ge_s1 || 0),
+            tendik_sm: parseInt(row.tendik_sm || 0),
+            tendik_gt_sm: parseInt(row.tendik_gt_sm || 0),
+            rombongan_belajar: parseInt(row.rombongan_belajar || 0),
+            ruang_baik: parseInt(row.ruang_baik || 0),
+            ruang_rusak_ringan: parseInt(row.ruang_rusak_ringan || 0),
+            ruang_rusak_sedang: parseInt(row.ruang_rusak_sedang || 0),
+            ruang_rusak_berat: parseInt(row.ruang_rusak_berat || 0)
+          };
+        });
+
+        // National KPIs
+        const total_sekolah = provinces_list.reduce((sum, r) => sum + r.sekolah, 0);
+        const total_siswa = provinces_list.reduce((sum, r) => sum + r.siswa, 0);
+        const total_putus_sekolah = provinces_list.reduce((sum, r) => sum + r.putus_sekolah, 0);
+        const total_mengulang = provinces_list.reduce((sum, r) => sum + r.mengulang, 0);
+
+        const unique_provinces = [...new Set(provinces_list.map(r => r.provinsi))].filter(p => p !== 'LUAR NEGERI');
+        const total_provinsi = unique_provinces.length;
+
+        const total_guru_lt_s1 = provinces_list.reduce((sum, r) => sum + r.guru_lt_s1, 0);
+        const total_guru_ge_s1 = provinces_list.reduce((sum, r) => sum + r.guru_ge_s1, 0);
+        const total_guru = total_guru_lt_s1 + total_guru_ge_s1;
+        const guru_s1_ratio = total_guru > 0 ? parseFloat(((total_guru_ge_s1 / total_guru) * 100).toFixed(2)) : 0;
+
+        const total_tendik_sm = provinces_list.reduce((sum, r) => sum + r.tendik_sm, 0);
+        const total_tendik_gt_sm = provinces_list.reduce((sum, r) => sum + r.tendik_gt_sm, 0);
+        const total_tendik = total_tendik_sm + total_tendik_gt_sm;
+        const tendik_gt_sm_ratio = total_tendik > 0 ? parseFloat(((total_tendik_gt_sm / total_tendik) * 100).toFixed(2)) : 0;
+
+        const total_ruang_baik = provinces_list.reduce((sum, r) => sum + r.ruang_baik, 0);
+        const total_ruang_rusak_ringan = provinces_list.reduce((sum, r) => sum + r.ruang_rusak_ringan, 0);
+        const total_ruang_rusak_sedang = provinces_list.reduce((sum, r) => sum + r.ruang_rusak_sedang, 0);
+        const total_ruang_rusak_berat = provinces_list.reduce((sum, r) => sum + r.ruang_rusak_berat, 0);
+        const total_ruang = total_ruang_baik + total_ruang_rusak_ringan + total_ruang_rusak_sedang + total_ruang_rusak_berat;
+        const total_ruang_rusak = total_ruang_rusak_ringan + total_ruang_rusak_sedang + total_ruang_rusak_berat;
+        const ruang_rusak_ratio = total_ruang > 0 ? parseFloat(((total_ruang_rusak / total_ruang) * 100).toFixed(2)) : 0;
+
+        const national_kpi = {
+          total_sekolah,
+          total_siswa,
+          total_putus_sekolah,
+          total_mengulang,
+          total_provinsi,
+          total_guru,
+          guru_s1_ratio,
+          total_tendik,
+          tendik_gt_sm_ratio,
+          total_ruang,
+          ruang_baik: total_ruang_baik,
+          ruang_rusak_ringan: total_ruang_rusak_ringan,
+          ruang_rusak_sedang: total_ruang_rusak_sedang,
+          ruang_rusak_berat: total_ruang_rusak_berat,
+          ruang_rusak_ratio
+        };
+
+        const prov_only_sorted = provinces_list
+          .filter(r => r.provinsi !== 'LUAR NEGERI')
+          .sort((a, b) => b.putus_sekolah - a.putus_sekolah);
+        const top_10_dropout = prov_only_sorted.slice(0, 10);
+        const bottom_10_dropout = [...prov_only_sorted].sort((a, b) => a.putus_sekolah - b.putus_sekolah).slice(0, 10);
+
+        // 3. Process Lokasi Sekolah (df3) - Pre-aggregated in backend
+        const city_coordinates = lokasi_sekolah.city_coordinates || [];
+        const provincial_school_levels = lokasi_sekolah.provincial_school_levels || {};
+
+        // 4. Process Indikator Sosial (df4)
+        const socioeconomic_data = {};
+        indikator_sosial.forEach(row => {
+          const prov = normalizeProvince(row.nama_item_vertical_variabel || row.provinsi || '');
+          if (!socioeconomic_data[prov]) {
+            socioeconomic_data[prov] = {};
+          }
+        });
+
+        const unemp_rows = indikator_sosial.filter(row => 
+          (row.nama_variabel || row.variabel) === 'Tingkat Pengangguran Terbuka Menurut Provinsi' &&
+          (row.nama_variabel_turunan || row.turunan) === 'Tidak Ada' &&
+          (row.nama_turunan_tahun || row.periode) === 'Februari'
+        );
+
+        const poverty_rows = indikator_sosial.filter(row =>
+          (row.nama_variabel || row.variabel) === 'Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah' &&
+          (row.nama_variabel_turunan || row.turunan) === 'Jumlah' &&
+          (row.nama_turunan_tahun || row.periode) === 'Semester 1 (Maret)'
+        );
+
+        const comp_rows = indikator_sosial.filter(row =>
+          (row.nama_variabel || row.variabel) === 'Tingkat Penyelesaian Pendidikan Menurut Jenjang Pendidikan dan Provinsi'
+        );
+
+        unemp_rows.forEach(row => {
+          const prov = normalizeProvince(row.nama_item_vertical_variabel || row.provinsi);
+          const year = parseInt(row.nama_tahun || row.tahun);
+          const val = parseFloat(row.data_content || row.nilai || 0);
+          if (!socioeconomic_data[prov][year]) socioeconomic_data[prov][year] = {};
+          socioeconomic_data[prov][year].pengangguran = val;
+        });
+
+        poverty_rows.forEach(row => {
+          const prov = normalizeProvince(row.nama_item_vertical_variabel || row.provinsi);
+          const year = parseInt(row.nama_tahun || row.tahun);
+          const val = parseFloat(row.data_content || row.nilai || 0);
+          if (!socioeconomic_data[prov][year]) socioeconomic_data[prov][year] = {};
+          socioeconomic_data[prov][year].kemiskinan = val;
+        });
+
+        comp_rows.forEach(row => {
+          const prov = normalizeProvince(row.nama_item_vertical_variabel || row.provinsi);
+          const year = parseInt(row.nama_tahun || row.tahun);
+          const val = parseFloat(row.data_content || row.nilai || 0);
+          const level = row.nama_variabel_turunan || row.turunan;
+          if (!socioeconomic_data[prov][year]) socioeconomic_data[prov][year] = {};
+          if (!socioeconomic_data[prov][year].penyelesaian) socioeconomic_data[prov][year].penyelesaian = {};
+          
+          const key = level.includes('SD') ? 'sd' : (level.includes('SMP') ? 'smp' : 'sma');
+          socioeconomic_data[prov][year].penyelesaian[key] = val;
+        });
+
+        const socioeconomic_formatted = {};
+        Object.keys(socioeconomic_data).forEach(prov => {
+          const yearsObj = socioeconomic_data[prov];
+          const historyList = [];
+          Object.keys(yearsObj).sort().forEach(yStr => {
+            const y = parseInt(yStr);
+            const metrics = yearsObj[y];
+            historyList.push({
+              year: y,
+              pengangguran: metrics.pengangguran !== undefined ? metrics.pengangguran : null,
+              kemiskinan: metrics.kemiskinan !== undefined ? metrics.kemiskinan : null,
+              penyelesaian_sd: (metrics.penyelesaian && metrics.penyelesaian.sd !== undefined) ? metrics.penyelesaian.sd : null,
+              penyelesaian_smp: (metrics.penyelesaian && metrics.penyelesaian.smp !== undefined) ? metrics.penyelesaian.smp : null,
+              penyelesaian_sma: (metrics.penyelesaian && metrics.penyelesaian.sma !== undefined) ? metrics.penyelesaian.sma : null
+            });
+          });
+          socioeconomic_formatted[prov] = historyList;
+        });
+
+        // Set global DashboardData
+        window.DashboardData = {
+          national_kpi,
+          provinces_list,
+          top_10_dropout,
+          bottom_10_dropout,
+          ats_quintiles,
+          city_coordinates,
+          provincial_school_levels,
+          socioeconomic_data: socioeconomic_formatted
+        };
+
+        // Complete loading
+        loadingOverlay.style.opacity = '0';
+        setTimeout(() => loadingOverlay.remove(), 500);
+
+        // Dynamically load app.js now that DashboardData is ready!
+        const script = document.createElement('script');
+        script.src = "/src/js/app.js";
+        document.body.appendChild(script);
+
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `<span style="color:#f87171; font-weight:bold;">Koneksi Gagal: ${err.message}</span><br><span style="font-size:0.8rem; color:#cbd5e1;">Pastikan Flask backend berjalan di http://localhost:5000</span>`;
+      }
+    });
+  </script>
+</body>
+
+</html>
